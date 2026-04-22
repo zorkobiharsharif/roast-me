@@ -78,31 +78,36 @@
       "What animal would secretly judge everyone like Kavya does?"
     ]),
     ...makePrompts("savage", "hard", [
-      "Describe Aman's fashion sense like a brutally honest product review.",
-      "If Rhea was a startup, why would investors run away?",
-      "What would be Varun's one-star review from his own barber?",
-      "If Ankit became a life coach, what would ruin his reputation in one hour?",
-      "What's the only Olympic event Karan could lose before it starts?",
-      "If Nidhi was a warning label, what would it say in bold red text?",
-      "What would happen if Mohit tried to become a motivational reel star?",
-      "If Sana was a group project, what role would she pretend to do?",
-      "What job would Siddharth fail in so fast the HR team applauds?",
-      "If Kriti was a brand slogan, what would expose her instantly?",
-      "Describe Harsh's confidence as if it's a scam app.",
-      "What would Tanya's villain origin story be, and why is it petty?",
-      "If Aditya opened a restaurant, what would the worst review say?",
-      "What small task would make Isha act like the universe betrayed her?",
-      "If Devansh was a bug in a phone update, what chaos would he cause?",
-      "What headline appears when Rutuja tries to look mysterious?",
-      "If Rishabh ran for class president, what would his fake promise be?",
-      "What would happen if Palak became a strict teacher for one week?",
-      "If Yuvraj were a Wi-Fi network, why would nobody trust it?",
-      "What fake talent would Muskaan put on her resume with full confidence?",
-      "Describe Ayaan's aura as if it were expired milk.",
-      "If Sakshi was a plot twist, why would everyone roll their eyes?",
-      "What would happen if Pranav tried to flirt using business language?",
-      "If Tanvi became a judge on a reality show, what would she roast first?",
-      "What job would expose Rehan's overconfidence by lunchtime?"
+      "Describe Aman's fashion sense like a brutally honest Myntra review.",
+      "If Rhea was a college startup pitch, why would even Shark Tank say no?",
+      "What would Varun's own barber whisper after seeing this haircut choice?",
+      "If Ankit became a life coach, what would expose him in the first 8 minutes?",
+      "What's the one Olympic event Karan could lose while giving attitude?",
+      "If Nidhi came with a warning label, what would be written in bold caps?",
+      "What would happen if Mohit tried to become a LinkedIn motivation bro?",
+      "If Sana was a group project, what fake contribution would she keep repeating?",
+      "What job would Siddharth fail so fast even HR would start roasting?",
+      "If Kriti was a brand slogan, what line would accidentally reveal too much?",
+      "Describe Harsh's confidence like it's a scam app with 2-star ratings.",
+      "What petty thing would start Tanya's villain origin story in college?",
+      "If Aditya opened a cafe near campus, what savage review goes viral first?",
+      "What tiny inconvenience makes Isha act like the universe is targeting her?",
+      "If Devansh was a bug in a phone update, what useless feature would break?",
+      "What headline appears when Rutuja tries too hard to look mysterious?",
+      "If Rishabh ran for class rep, what fake promise would fool exactly nobody?",
+      "What would happen if Palak became strict monitor for just one lecture?",
+      "If Yuvraj were campus Wi-Fi, why would nobody depend on him?",
+      "What fake talent would Muskaan proudly put on her resume anyway?",
+      "Describe Ayaan's vibe as if it were expired canteen mayonnaise.",
+      "If Sakshi was a plot twist, why would everyone say 'be serious yaar'?",
+      "What would happen if Pranav flirted using startup and finance words only?",
+      "If Tanvi became a reality show judge, what would she roast in episode one?",
+      "What job would expose Rehan's overconfidence before lunch break?",
+      "If Rahul gave a TED Talk, what topic would prove he should've stayed silent?",
+      "What would Neha's enemies call her after one dramatic class presentation?",
+      "If Kabir became a podcast host, what would make listeners close the app instantly?",
+      "What line would Meera say right before making the worst decision available?",
+      "If Arjun was an exam question, why would everyone skip him on purpose?"
     ]),
     ...makePrompts("cousins", "morefunny", [
       "If your cousin Adi entered a shaadi dance battle, what would aunties say first?",
@@ -132,31 +137,36 @@
       "What line would dadi say after hearing Samaira's latest genius plan?"
     ]),
     ...makePrompts("hinglish", "morefunny", [
-      "Agar Rahul ek vegetable hota, toh sab usse kyun avoid karte?",
-      "Neha ka fashion itna confusing hai ki uska weather report kya bolega?",
-      "Agar Aman office join kare, pehle din ka sabse funny disaster kya hoga?",
-      "Priya ko agar motivational speaker bana diya, toh uski bakwaas line kya hogi?",
-      "Kabir ka phone battery percentage jaisa attitude kaisa lagta hai?",
-      "Agar Meera ek WhatsApp forward hoti, toh kis type ka hota?",
-      "Rohan ko agar cooking show de diya, sabse pehle kya jalta?",
-      "Agar Sanya ek tuition teacher hoti, students kyun bhaag jaate?",
-      "Tanya ka secret talent kya hai jo kisi kaam ka nahi hai?",
-      "Agar Dev shaadi mein DJ hota, dance floor ka kya haal hota?",
-      "Aarav ko agar detective bana diya, woh pehle kis cheez ko clue samjhega?",
-      "Riya agar ek app hoti, toh uski worst notification kya hoti?",
-      "Ananya ka laziness level kis OTT subscription jaisa hai?",
-      "Vihaan ko agar startup pitch karni ho, sabse fake line kya bolega?",
-      "Ishita agar ek exam excuse hoti, teachers kyun has padte?",
-      "Zoya ka drama level kis daily soap ko embarrass karega?",
-      "Manav ko agar gym trainer bana do, pehla advice kitna bekar hoga?",
-      "Pihu agar ek airport announcement hoti, kya confusion create karti?",
-      "Kavya ko agar politician bana do, sabse random promise kya hoga?",
-      "Yash agar ek meme template hota, caption kya hota?",
-      "Sakshi ka confidence kis shopping app ke fake discounts jaisa hai?",
-      "Aditya ko agar chef bana do, plate pe sabse weird combo kya aayega?",
-      "Muskaan agar judge hoti, sabko kis baat pe roast karti?",
-      "Ayaan ko agar alien samjha jaaye, evidence kya hoga?",
-      "Tanvi ka excuse generator kis level ka national treasure hai?"
+      "Agar Rahul ek vegetable hota, toh uski vibe kaunsi flop sabzi jaisi hoti?",
+      "Neha ka fashion itna confusing hai ki uska weather app bhi resign kar de, kyun?",
+      "Agar Aman internship join kare, pehle din ka sabse embarrassing disaster kya hoga?",
+      "Priya ko motivational speaker bana do, uski sabse fake line kya hogi?",
+      "Kabir ka attitude kis 3 percent battery wale phone jaisa lagta hai?",
+      "Agar Meera ek WhatsApp forward hoti, kis type ka cringe message hoti?",
+      "Rohan ko cooking reel bana do, sabse pehle kya jalta aur kaun ro deta?",
+      "Agar Sanya ek tuition teacher hoti, students attendance kyun chhod dete?",
+      "Tanya ka secret talent kya hai jo sirf problems create karta hai?",
+      "Agar Dev fest ka DJ hota, dance floor pe kaunsa public apology moment hota?",
+      "Aarav ko detective bana do, woh sabse bekar cheez ko clue kyun samjhega?",
+      "Riya agar ek app hoti, uski most annoying notification kya hoti?",
+      "Ananya ka laziness level kis OTT account sharing scheme jaisa hai?",
+      "Vihaan startup pitch mein sabse fake English line kya bolega?",
+      "Ishita agar exam excuse hoti, teachers seedha hasna kyun start kar dete?",
+      "Zoya ka drama level kis daily soap ko bhi bol de 'thoda chill kar'?",
+      "Manav ko gym trainer bana do, pehla advice kitna useless hoga?",
+      "Pihu agar airport announcement hoti, pura crowd kis baat pe confuse hota?",
+      "Kavya ko politician bana do, sabse random promise kya nikal ke aayega?",
+      "Yash agar meme template hota, uska caption kitna beizzati bhara hota?",
+      "Sakshi ka confidence kis shopping app ke fake 90 percent off jaisa hai?",
+      "Aditya ko chef bana do, plate pe kaunsa cursed combo serve karega?",
+      "Muskaan judge hoti toh sabko kis cheez pe bina reason roast karti?",
+      "Ayaan ko alien samjha jaaye toh sabse pakka evidence kya milega?",
+      "Tanvi ka excuse generator kitna dangerous national asset hai?",
+      "Agar Neha viva dene baithe, pehli line mein hi teacher ka trust kaise tod degi?",
+      "Rahul agar campus influencer bane, kaunsa reel dekh ke sab block kar denge?",
+      "Kabir ka confidence aur marks ka rishta itna toxic kyun hai?",
+      "Agar Meera placement prep reel banaye, sabse zyada fake part kya hoga?",
+      "Priya agar hostel warden hoti, kaunsa rule sabko hasa deta?"
     ]),
     ...makePrompts("family", "morefunny", [
       "If Rahul was a family group notification, what would everyone mute instantly?",
@@ -186,31 +196,36 @@
       "If Vihaan became head chef for breakfast, what suspicious dish appears?"
     ]),
     ...makePrompts("savage", "morefunny", [
-      "If Rahul's aura was a software bug, what would users complain about first?",
-      "What line would a brutally honest mirror say to Aman every morning?",
-      "If Priya launched a masterclass, what skill would prove she has no business teaching?",
-      "What would Rohan's villain monologue reveal about his tiny priorities?",
-      "If Nisha was a loading bar, why would nobody trust the progress?",
-      "What product would Meera endorse that perfectly matches poor decisions?",
-      "If Kabir became an app update, what new problem would he create?",
-      "What would Tanya's fan club be called, and why is it just confusion?",
-      "If Dev got a documentary, what embarrassing title fits too well?",
-      "What would happen if Arjun tried to act unbothered for a whole day?",
-      "If Sanya was a customer support reply, why would everyone be annoyed?",
-      "What would Neha's fake luxury brand be named?",
-      "If Aditya was a group chat rule, what would everyone ignore?",
-      "What would happen if Muskaan tried to win an argument using only confidence?",
-      "If Ayaan became a new social media trend, how quickly would it become cringe?",
-      "What would Yash get cancelled for in the world's softest scandal?",
-      "If Sakshi ran a kingdom, what ridiculous law starts the rebellion?",
-      "What would happen if Tanvi tried to act mature in front of zero witnesses?",
-      "If Rishabh was a browser tab, why does he stay open with no purpose?",
-      "What headline would expose Palak's fake productivity routine?",
-      "If Siddharth were a shortcut, what important step would he skip?",
-      "What would happen if Kriti tried to rebrand her chaos as elegance?",
-      "If Varun sold confidence in bottles, what side effect would people get?",
-      "What would happen if Harsh joined a silent retreat with his ego?",
-      "If Sana was a dramatic pause, why would it last too long?"
+      "If Rahul's aura was a software bug, what would users rage about first?",
+      "What line would a brutally honest mirror say to Aman before class?",
+      "If Priya launched a masterclass, what skill would prove she is wildly unqualified?",
+      "What would Rohan's villain monologue reveal about his hilariously tiny priorities?",
+      "If Nisha was a loading bar, why would nobody believe the percentage?",
+      "What product would Meera endorse that perfectly matches bad decisions and louder confidence?",
+      "If Kabir became an app update, what random new issue would he unlock?",
+      "What would Tanya's fan club be called, and why does it sound made up on the spot?",
+      "If Dev got a documentary, what embarrassing Netflix title fits too perfectly?",
+      "What would happen if Arjun tried acting unbothered for a full day on campus?",
+      "If Sanya was a customer support reply, why would everyone want a real human?",
+      "What would Neha's fake luxury brand be called if it was all attitude no quality?",
+      "If Aditya was a group chat rule, which one would everybody ignore instantly?",
+      "What would happen if Muskaan tried to win an argument using only confidence and zero facts?",
+      "If Ayaan became a social media trend, how many days before it turns cringe?",
+      "What would Yash get cancelled for in the softest, dumbest scandal ever?",
+      "If Sakshi ran a kingdom, what ridiculous law starts the rebellion by lunch?",
+      "What would happen if Tanvi tried to act mature with absolutely no audience?",
+      "If Rishabh was a browser tab, why is he still open with no real purpose?",
+      "What headline would expose Palak's fake productivity routine in one sentence?",
+      "If Siddharth were a shortcut, what important step would he definitely skip?",
+      "What would happen if Kriti tried to rebrand chaos as elegance and everyone saw through it?",
+      "If Varun sold confidence in bottles, what weird side effect would buyers get?",
+      "What would happen if Harsh joined a silent retreat with his ego still active?",
+      "If Sana was a dramatic pause, why would it feel extra unnecessary?",
+      "If Rahul started a podcast called 'Real Talk', what fake wisdom would fill episode one?",
+      "What would Neha be like as a campus rumor that somehow gets worse every hour?",
+      "If Kabir's personality was a Canva template, what overused aesthetic would it be?",
+      "What would happen if Meera tried to act low-key after doing the absolute most?",
+      "If Arjun became a motivational reel, what line would instantly become a cringe meme?"
     ])
   ];
 
@@ -235,6 +250,7 @@
     applySettings();
     fillSavedNameInputs();
     renderDailyPrompt();
+    updateCreatePreview();
     setTimeout(() => setScreen("screen-home"), 1100);
 
     try {
@@ -265,12 +281,20 @@
     $("#answerInput").addEventListener("input", () => {
       $("#answerCount").textContent = `${$("#answerInput").value.length} / 160`;
     });
+    $("#customQuestionForm").addEventListener("submit", submitCustomQuestion);
+    $("#customQuestionInput").addEventListener("input", () => {
+      $("#customQuestionCount").textContent = `${$("#customQuestionInput").value.length} / 140`;
+    });
     $("#shareRoomBtn").addEventListener("click", shareRoomCode);
+    $("#copyRoomBtn").addEventListener("click", copyRoomCode);
     $("#shareResultsBtn").addEventListener("click", shareResults);
     $("#screenshotBtn").addEventListener("click", downloadResultsCard);
     $("#soundToggle").addEventListener("click", toggleSound);
     $("#themeToggle").addEventListener("click", toggleTheme);
     $("#saveSettingsBtn").addEventListener("click", saveProfileSettings);
+    $("#roomModeSelect").addEventListener("change", updateCreatePreview);
+    $("#difficultySelect").addEventListener("change", updateCreatePreview);
+    $("#roundCountSelect").addEventListener("change", updateCreatePreview);
     $$(".emoji-btn").forEach((button) => {
       button.addEventListener("click", () => addLocalReaction(button.dataset.reaction));
     });
@@ -359,6 +383,29 @@
   function renderDailyPrompt() {
     const todayIndex = Math.abs(hashCode(new Date().toISOString().slice(0, 10))) % PROMPTS.length;
     $("#dailyPromptText").textContent = PROMPTS[todayIndex].text;
+  }
+
+  function updateCreatePreview() {
+    const mode = $("#roomModeSelect")?.value || "family";
+    const difficulty = $("#difficultySelect")?.value || "morefunny";
+    const rounds = $("#roundCountSelect")?.value || "5";
+    const title = `${humanize(mode)} • ${humanize(difficulty)}`;
+    const textMap = {
+      "family:easy": "Softer jokes, cleaner energy, and easy laughs for mixed groups.",
+      "family:hard": "Still clean, but sharper and more college-style roast prompts.",
+      "family:morefunny": "Clean-ish chaos with louder setups and bigger punchlines.",
+      "savage:easy": "Savage flavor, but still warm enough for casual rooms.",
+      "savage:hard": "Sharper roasts, stronger punchlines, and a more competitive vibe.",
+      "savage:morefunny": "Maximum meme-chaos with savage twists and viral-style absurdity.",
+      "cousins:easy": "Light family teasing and cousin energy without going too far.",
+      "cousins:hard": "More personal cousin chaos with sharper family-function jokes.",
+      "cousins:morefunny": "Wedding-level drama, group-chat energy, and pure cousin nonsense.",
+      "hinglish:easy": "Easy Hinglish jokes that feel playful and easy to answer.",
+      "hinglish:hard": "Sharper Hinglish roasts with college-banter energy.",
+      "hinglish:morefunny": "Chaotic English + Hinglish meme lines with maximum replay value."
+    };
+    $("#createPreviewTitle").textContent = `${title} • ${rounds} Rounds`;
+    $("#createPreviewText").textContent = textMap[`${mode}:${difficulty}`] || "Fast, funny rounds with anonymous roasting and live voting.";
   }
 
   function hashCode(value) {
@@ -758,12 +805,25 @@
     const round = room.currentRound;
     const targetName = room.players?.[round.targetId]?.name || "Mystery Target";
     const existingAnswer = round.answers?.[app.playerId]?.text || "";
+    const mySubmittedAnswer = Boolean(round.answers?.[app.playerId]);
+    const hasAnyAnswers = Object.keys(round.answers || {}).length > 0;
+    const canAskCustomQuestion = round.targetId === app.playerId && !round.customPromptLocked && !hasAnyAnswers;
     $("#roundNumberLabel").textContent = room.roundNumber;
     $("#roundTotalLabel").textContent = room.settings.rounds;
     $("#targetNameLabel").textContent = targetName;
     $("#promptText").textContent = round.prompt;
     $("#answerInput").value = existingAnswer;
     $("#answerCount").textContent = `${existingAnswer.length} / 160`;
+    $("#answerInput").disabled = mySubmittedAnswer;
+    $("#submitAnswerBtn").disabled = mySubmittedAnswer;
+    $("#submitAnswerBtn").textContent = mySubmittedAnswer ? "Answer Locked" : "Submit Roast";
+    $("#answerForm").classList.toggle("is-locked", mySubmittedAnswer);
+    $("#customQuestionForm").classList.toggle("is-hidden", !canAskCustomQuestion);
+    $("#customQuestionInput").disabled = !canAskCustomQuestion;
+    if (canAskCustomQuestion) {
+      $("#customQuestionInput").value = "";
+      $("#customQuestionCount").textContent = "0 / 140";
+    }
   }
 
   function renderRevealPhase() {
@@ -999,6 +1059,8 @@
       targetId: target.id,
       prompt: prompt.text,
       promptId: prompt.id,
+      customPromptLocked: false,
+      customPromptAuthorId: "",
       revealIndex: 0,
       answers: {},
       votes: {},
@@ -1039,6 +1101,10 @@
     if (!app.room || app.room.phase !== "answer") {
       return;
     }
+    if (app.room.currentRound?.answers?.[app.playerId]) {
+      showToast("You already locked your answer this round.");
+      return;
+    }
 
     const rawText = $("#answerInput").value.trim().slice(0, 160);
     const safeText = sanitizeAnswer(rawText, app.room.settings.mode);
@@ -1056,6 +1122,33 @@
     });
     showToast("Roast submitted.");
     playSound("submit");
+  }
+
+  async function submitCustomQuestion(event) {
+    event.preventDefault();
+    if (!app.room || app.room.phase !== "answer") {
+      return;
+    }
+    const round = app.room.currentRound || {};
+    if (round.targetId !== app.playerId || round.customPromptLocked || Object.keys(round.answers || {}).length > 0) {
+      showToast("Only the current target can set one custom question.");
+      return;
+    }
+
+    const rawQuestion = $("#customQuestionInput").value.trim().slice(0, 140);
+    if (!rawQuestion) {
+      showToast("Type your question first.");
+      return;
+    }
+
+    await getRoomRef(app.roomCode).update({
+      [`currentRound.prompt`]: sanitizeAnswer(rawQuestion, app.room.settings.mode),
+      [`currentRound.customPromptLocked`]: true,
+      [`currentRound.customPromptAuthorId`]: app.playerId,
+      updatedAt: Date.now()
+    });
+    showToast("Your custom question is now live.");
+    playSound("tap");
   }
 
   function sanitizeAnswer(value, mode) {
@@ -1261,6 +1354,18 @@
       }
     }
     window.open(whatsappUrl, "_blank");
+  }
+
+  async function copyRoomCode() {
+    if (!app.roomCode) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(app.roomCode);
+      showToast(`Room code ${app.roomCode} copied.`);
+    } catch {
+      showToast(`Room code: ${app.roomCode}`);
+    }
   }
 
   async function shareResults() {
