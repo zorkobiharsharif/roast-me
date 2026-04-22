@@ -1,0 +1,1398 @@
+(function () {
+  "use strict";
+
+  const STORAGE_KEYS = {
+    settings: "roast-settings",
+    playerId: "roast-player-id",
+    activeRoom: "roast-active-room"
+  };
+
+  const BAD_WORDS = [
+    "idiot", "stupid", "loser", "hate", "ugly", "dumb", "moron", "fool", "trash",
+    "hell", "crap", "wtf", "shut up", "jerk"
+  ];
+
+  const STRICT_BAD_WORDS = [
+    "idiot", "stupid", "loser", "hate", "ugly", "dumb", "moron", "fool", "trash",
+    "hell", "crap", "wtf", "shut up", "jerk", "kill", "violent"
+  ];
+
+  const ANSWER_SECONDS = 30;
+  const VOTE_SECONDS = 15;
+  const REVEAL_SECONDS = 6;
+  const RESULTS_SECONDS = 8;
+  const HEARTBEAT_MS = 8000;
+  const STALE_MS = 22000;
+  const MAX_PLAYERS = 10;
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+  /*
+    Realtime model:
+    - One Firestore room document stores lobby state, players, and the current round.
+    - The host advances timers; everyone else stays read-only except for their own actions.
+    - Rejoin works because the local player id is persisted in localStorage.
+  */
+  const app = {
+    settings: loadSettings(),
+    firebaseEnabled: false,
+    playerId: getOrCreatePlayerId(),
+    authUid: "",
+    roomCode: "",
+    room: null,
+    unsubscribeRoom: null,
+    tickHandle: null,
+    heartbeatHandle: null,
+    soundContext: null,
+    pendingJoinCode: "",
+    lastRevealIndex: -1
+  };
+
+  const PROMPTS = [
+    ...makePrompts("family", "easy", [
+      "Describe Rahul's fashion sense using only snack names.",
+      "If Aditi opened a school, what useless subject would she teach?",
+      "What would make Priya late even to her own surprise party?",
+      "If Kabir became a weather report, what would he warn us about?",
+      "What is the one app Arjun would definitely misuse in five minutes?",
+      "If Meera was a pillow quote, what weird wisdom would it say?",
+      "What job would Rohan turn into accidental comedy on day one?",
+      "If Sanya was a kitchen gadget, which one would be the most accurate?",
+      "What would Tanya bring to a camping trip that helps nobody?",
+      "If Dev had a signature dance move, what would it be called?",
+      "What would Nisha's autobiography be titled after one family trip?",
+      "If Aryan was a school announcement, what would it say every morning?",
+      "What fruit best matches Kunal's decision-making style?",
+      "If Simran became a motivational speaker, what terrible advice would she give?",
+      "What would happen if Neha tried to become a detective for one day?",
+      "If Aarav was a festival snack, what would his vibe be?",
+      "What superhero power would Yash somehow waste immediately?",
+      "If Riya started a podcast, what nonsense topic would go viral first?",
+      "What board game feels exactly like hanging out with Ananya?",
+      "If Vihaan became a ringtone, what would everyone call it?",
+      "What kind of dramatic text would Ishita send after losing her charger?",
+      "If Zoya was a life hack video, what hack would absolutely fail?",
+      "What would happen if Manav tried to host a fancy dinner?",
+      "If Pihu were a classroom excuse, which one would fit best?",
+      "What animal would secretly judge everyone like Kavya does?"
+    ]),
+    ...makePrompts("savage", "hard", [
+      "Describe Aman's fashion sense like a brutally honest product review.",
+      "If Rhea was a startup, why would investors run away?",
+      "What would be Varun's one-star review from his own barber?",
+      "If Ankit became a life coach, what would ruin his reputation in one hour?",
+      "What's the only Olympic event Karan could lose before it starts?",
+      "If Nidhi was a warning label, what would it say in bold red text?",
+      "What would happen if Mohit tried to become a motivational reel star?",
+      "If Sana was a group project, what role would she pretend to do?",
+      "What job would Siddharth fail in so fast the HR team applauds?",
+      "If Kriti was a brand slogan, what would expose her instantly?",
+      "Describe Harsh's confidence as if it's a scam app.",
+      "What would Tanya's villain origin story be, and why is it petty?",
+      "If Aditya opened a restaurant, what would the worst review say?",
+      "What small task would make Isha act like the universe betrayed her?",
+      "If Devansh was a bug in a phone update, what chaos would he cause?",
+      "What headline appears when Rutuja tries to look mysterious?",
+      "If Rishabh ran for class president, what would his fake promise be?",
+      "What would happen if Palak became a strict teacher for one week?",
+      "If Yuvraj were a Wi-Fi network, why would nobody trust it?",
+      "What fake talent would Muskaan put on her resume with full confidence?",
+      "Describe Ayaan's aura as if it were expired milk.",
+      "If Sakshi was a plot twist, why would everyone roll their eyes?",
+      "What would happen if Pranav tried to flirt using business language?",
+      "If Tanvi became a judge on a reality show, what would she roast first?",
+      "What job would expose Rehan's overconfidence by lunchtime?"
+    ]),
+    ...makePrompts("cousins", "morefunny", [
+      "If your cousin Adi entered a shaadi dance battle, what would aunties say first?",
+      "What family function role was Naina born to mess up every single time?",
+      "If Krish hid snacks from the cousins, what dramatic punishment should happen?",
+      "Which cousin would borrow your charger, your hoodie, and your peace?",
+      "If Tia became dadi's favorite for one day, what black magic happened?",
+      "What would happen if Arav was put in charge of family selfies?",
+      "If Myra got one microphone at a family dinner, what chaos follows?",
+      "What dish would Ved ruin even with full instructions from nani?",
+      "If Kiara became captain of the cousins group, what useless rule comes first?",
+      "What would happen if Reyansh tried to act grown up in front of elders?",
+      "If the cousins made a reality show about Shanaya, what's episode one called?",
+      "What would cousin Yuvaan be exposed for during antakshari?",
+      "If Riddhi got caught gossiping, what excuse would flop instantly?",
+      "What would happen if Advik guarded the dessert table for the family?",
+      "If Ira started family drama using only emojis, which ones would she use?",
+      "Which cousin gives side-eye like they pay all the household bills?",
+      "If Laksh was a wedding chore, which one would he avoid spectacularly?",
+      "What would happen if Siya was asked to keep one family secret?",
+      "If Ruhi turned one old baby photo into blackmail, what's the caption?",
+      "Which cousin acts rich after buying one iced coffee?",
+      "What would your whole family say if Neil tried to become the mature one?",
+      "If Pari hosted cousins game night, what rule would start a fight?",
+      "Which cousin would treat a simple grocery run like a mission film?",
+      "If Ishaan had to impress all the aunties, what tiny thing ruins it?",
+      "What line would dadi say after hearing Samaira's latest genius plan?"
+    ]),
+    ...makePrompts("hinglish", "morefunny", [
+      "Agar Rahul ek vegetable hota, toh sab usse kyun avoid karte?",
+      "Neha ka fashion itna confusing hai ki uska weather report kya bolega?",
+      "Agar Aman office join kare, pehle din ka sabse funny disaster kya hoga?",
+      "Priya ko agar motivational speaker bana diya, toh uski bakwaas line kya hogi?",
+      "Kabir ka phone battery percentage jaisa attitude kaisa lagta hai?",
+      "Agar Meera ek WhatsApp forward hoti, toh kis type ka hota?",
+      "Rohan ko agar cooking show de diya, sabse pehle kya jalta?",
+      "Agar Sanya ek tuition teacher hoti, students kyun bhaag jaate?",
+      "Tanya ka secret talent kya hai jo kisi kaam ka nahi hai?",
+      "Agar Dev shaadi mein DJ hota, dance floor ka kya haal hota?",
+      "Aarav ko agar detective bana diya, woh pehle kis cheez ko clue samjhega?",
+      "Riya agar ek app hoti, toh uski worst notification kya hoti?",
+      "Ananya ka laziness level kis OTT subscription jaisa hai?",
+      "Vihaan ko agar startup pitch karni ho, sabse fake line kya bolega?",
+      "Ishita agar ek exam excuse hoti, teachers kyun has padte?",
+      "Zoya ka drama level kis daily soap ko embarrass karega?",
+      "Manav ko agar gym trainer bana do, pehla advice kitna bekar hoga?",
+      "Pihu agar ek airport announcement hoti, kya confusion create karti?",
+      "Kavya ko agar politician bana do, sabse random promise kya hoga?",
+      "Yash agar ek meme template hota, caption kya hota?",
+      "Sakshi ka confidence kis shopping app ke fake discounts jaisa hai?",
+      "Aditya ko agar chef bana do, plate pe sabse weird combo kya aayega?",
+      "Muskaan agar judge hoti, sabko kis baat pe roast karti?",
+      "Ayaan ko agar alien samjha jaaye, evidence kya hoga?",
+      "Tanvi ka excuse generator kis level ka national treasure hai?"
+    ]),
+    ...makePrompts("family", "morefunny", [
+      "If Rahul was a family group notification, what would everyone mute instantly?",
+      "What would happen if Priya ran the remote control dictatorship at home?",
+      "If Aman had to explain Wi-Fi to nani, where does the story go wrong?",
+      "What snack would disappear mysteriously whenever Rhea enters the room?",
+      "If Arjun became the official wedding coordinator, what collapses first?",
+      "What would happen if Neha tried to whisper but in full dramatic mode?",
+      "If Kabir made a tutorial on being lazy efficiently, what's lesson one?",
+      "What excuse would Meera use after forgetting the same thing three times?",
+      "If Rohan had to babysit everyone's secrets, what leaks in ten minutes?",
+      "What would happen if Sanya pretended to know directions on a road trip?",
+      "If Tanya's mood swings were a playlist, what genre wins?",
+      "Which harmless task would Dev somehow turn into a family legend?",
+      "If Nisha got one chance to impress the whole family, what tiny thing ruins it?",
+      "What would happen if Aryan claimed he can fix anything in the house?",
+      "If Simran was a family tradition, what chaotic tradition would it be?",
+      "What line does Yash say before making the worst possible choice?",
+      "If Ishita became queen of excuses, what would her crown say?",
+      "What would happen if Pihu tried to act mysterious during dinner?",
+      "If Kavya was a shopping cart, what unnecessary item always appears?",
+      "What would happen if Manav made a serious speech but forgot the point?",
+      "If Aarav were a doorbell, what vibe would he have at 7 AM?",
+      "What is Zoya's hidden superpower that helps in absolutely no situation?",
+      "If Riya started family gossip news, what segment goes most viral?",
+      "What would happen if Ananya was made in charge of being responsible?",
+      "If Vihaan became head chef for breakfast, what suspicious dish appears?"
+    ]),
+    ...makePrompts("savage", "morefunny", [
+      "If Rahul's aura was a software bug, what would users complain about first?",
+      "What line would a brutally honest mirror say to Aman every morning?",
+      "If Priya launched a masterclass, what skill would prove she has no business teaching?",
+      "What would Rohan's villain monologue reveal about his tiny priorities?",
+      "If Nisha was a loading bar, why would nobody trust the progress?",
+      "What product would Meera endorse that perfectly matches poor decisions?",
+      "If Kabir became an app update, what new problem would he create?",
+      "What would Tanya's fan club be called, and why is it just confusion?",
+      "If Dev got a documentary, what embarrassing title fits too well?",
+      "What would happen if Arjun tried to act unbothered for a whole day?",
+      "If Sanya was a customer support reply, why would everyone be annoyed?",
+      "What would Neha's fake luxury brand be named?",
+      "If Aditya was a group chat rule, what would everyone ignore?",
+      "What would happen if Muskaan tried to win an argument using only confidence?",
+      "If Ayaan became a new social media trend, how quickly would it become cringe?",
+      "What would Yash get cancelled for in the world's softest scandal?",
+      "If Sakshi ran a kingdom, what ridiculous law starts the rebellion?",
+      "What would happen if Tanvi tried to act mature in front of zero witnesses?",
+      "If Rishabh was a browser tab, why does he stay open with no purpose?",
+      "What headline would expose Palak's fake productivity routine?",
+      "If Siddharth were a shortcut, what important step would he skip?",
+      "What would happen if Kriti tried to rebrand her chaos as elegance?",
+      "If Varun sold confidence in bottles, what side effect would people get?",
+      "What would happen if Harsh joined a silent retreat with his ego?",
+      "If Sana was a dramatic pause, why would it last too long?"
+    ])
+  ];
+
+  const screenIds = [
+    "screen-splash",
+    "screen-home",
+    "screen-create",
+    "screen-join",
+    "screen-lobby",
+    "screen-gameplay",
+    "screen-reveal",
+    "screen-voting",
+    "screen-results",
+    "screen-final",
+    "screen-settings"
+  ];
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  async function init() {
+    bindEvents();
+    applySettings();
+    fillSavedNameInputs();
+    renderDailyPrompt();
+    setTimeout(() => setScreen("screen-home"), 1100);
+
+    try {
+      const result = await window.FirebaseService.initFirebase();
+      app.firebaseEnabled = result.enabled;
+      app.authUid = result.auth?.currentUser?.uid || "";
+      if (app.firebaseEnabled) {
+        showToast("Firebase connected. Realtime multiplayer is ready.");
+        await resumeLastRoom();
+      } else {
+        showToast("Add Firebase config in firebase-config.js to enable online rooms.");
+      }
+    } catch (error) {
+      console.error(error);
+      showToast("Firebase setup failed. Check your config and Firestore rules.");
+    }
+  }
+
+  function bindEvents() {
+    document.body.addEventListener("click", handleActionClicks);
+    $("#createRoomForm").addEventListener("submit", onCreateRoom);
+    $("#joinRoomForm").addEventListener("submit", onJoinRoom);
+    $("#quickJoinForm").addEventListener("submit", onQuickJoin);
+    $("#readyBtn").addEventListener("click", toggleReady);
+    $("#startGameBtn").addEventListener("click", startGame);
+    $("#continueBtn").addEventListener("click", continueFromResults);
+    $("#answerForm").addEventListener("submit", submitAnswer);
+    $("#answerInput").addEventListener("input", () => {
+      $("#answerCount").textContent = `${$("#answerInput").value.length} / 160`;
+    });
+    $("#shareRoomBtn").addEventListener("click", shareRoomCode);
+    $("#shareResultsBtn").addEventListener("click", shareResults);
+    $("#screenshotBtn").addEventListener("click", downloadResultsCard);
+    $("#soundToggle").addEventListener("click", toggleSound);
+    $("#themeToggle").addEventListener("click", toggleTheme);
+    $("#saveSettingsBtn").addEventListener("click", saveProfileSettings);
+    $$(".emoji-btn").forEach((button) => {
+      button.addEventListener("click", () => addLocalReaction(button.dataset.reaction));
+    });
+    window.addEventListener("beforeunload", markPlayerDisconnected);
+  }
+
+  function handleActionClicks(event) {
+    const actionEl = event.target.closest("[data-action]");
+    if (!actionEl) {
+      const kickBtn = event.target.closest("[data-kick-id]");
+      if (kickBtn) {
+        kickPlayer(kickBtn.dataset.kickId);
+      }
+      const voteBtn = event.target.closest("[data-vote-id]");
+      if (voteBtn) {
+        voteForAnswer(voteBtn.dataset.voteId);
+      }
+      const reportBtn = event.target.closest("[data-report-id]");
+      if (reportBtn) {
+        reportAnswer(reportBtn.dataset.reportId);
+      }
+      return;
+    }
+
+    const action = actionEl.dataset.action;
+    if (action === "go-home") {
+      leaveRoomViewOnly();
+      setScreen("screen-home");
+    } else if (action === "open-create") {
+      setScreen("screen-create");
+    } else if (action === "open-join") {
+      setScreen("screen-join");
+    } else if (action === "open-settings") {
+      fillSavedNameInputs();
+      setScreen("screen-settings");
+    }
+  }
+
+  function makePrompts(mode, difficulty, texts) {
+    return texts.map((text, index) => ({
+      id: `${mode}-${difficulty}-${index + 1}`,
+      mode,
+      difficulty,
+      text
+    }));
+  }
+
+  function loadSettings() {
+    const fallback = { theme: "dark", sound: "on", name: "" };
+    try {
+      return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "{}") };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function persistSettings() {
+    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(app.settings));
+  }
+
+  function getOrCreatePlayerId() {
+    let id = localStorage.getItem(STORAGE_KEYS.playerId);
+    if (!id) {
+      id = `p_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(STORAGE_KEYS.playerId, id);
+    }
+    return id;
+  }
+
+  function fillSavedNameInputs() {
+    $("#hostNameInput").value = app.settings.name || "";
+    $("#nicknameInput").value = app.settings.name || "";
+    $("#savedNameInput").value = app.settings.name || "";
+    $("#themeSelect").value = app.settings.theme;
+    $("#soundSelect").value = app.settings.sound;
+  }
+
+  function applySettings() {
+    document.body.dataset.theme = app.settings.theme;
+    $("#themeToggle .icon-pill__emoji").textContent = app.settings.theme === "dark" ? "🌙" : "☀️";
+    $("#themeToggle .icon-pill__text").textContent = app.settings.theme === "dark" ? "Dark" : "Light";
+    $("#soundToggle .icon-pill__emoji").textContent = app.settings.sound === "on" ? "🔊" : "🔇";
+    $("#soundToggle .icon-pill__text").textContent = app.settings.sound === "on" ? "Sound" : "Muted";
+  }
+
+  function renderDailyPrompt() {
+    const todayIndex = Math.abs(hashCode(new Date().toISOString().slice(0, 10))) % PROMPTS.length;
+    $("#dailyPromptText").textContent = PROMPTS[todayIndex].text;
+  }
+
+  function hashCode(value) {
+    let hash = 0;
+    for (let i = 0; i < value.length; i += 1) {
+      hash = (hash << 5) - hash + value.charCodeAt(i);
+      hash |= 0;
+    }
+    return hash;
+  }
+
+  function setScreen(screenId) {
+    screenIds.forEach((id) => {
+      document.getElementById(id).classList.toggle("screen--active", id === screenId);
+    });
+    updateNav(screenId);
+  }
+
+  function updateNav(screenId) {
+    const mapping = {
+      "screen-home": "go-home",
+      "screen-create": "open-create",
+      "screen-join": "open-join",
+      "screen-settings": "open-settings"
+    };
+    $$(".nav-btn").forEach((button) => {
+      button.classList.toggle("nav-btn--active", button.dataset.action === mapping[screenId]);
+    });
+  }
+
+  function showToast(message) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    $("#toastStack").appendChild(toast);
+    setTimeout(() => toast.remove(), 2800);
+  }
+
+  function normalizeName(value) {
+    return (value || "").replace(/\s+/g, " ").trim().slice(0, 18);
+  }
+
+  function normalizeRoomCode(value) {
+    return String(value || "").replace(/\D/g, "").slice(0, 6);
+  }
+
+  async function onCreateRoom(event) {
+    event.preventDefault();
+    const hostName = normalizeName($("#hostNameInput").value || app.settings.name || "Host");
+    if (!hostName) {
+      showToast("Add a host name first.");
+      return;
+    }
+    if (!app.firebaseEnabled) {
+      showToast("Add your Firebase config first. Static UI is ready, multiplayer needs Firestore.");
+      return;
+    }
+
+    app.settings.name = hostName;
+    persistSettings();
+    fillSavedNameInputs();
+
+    const roomCode = await createUniqueRoomCode();
+    const now = Date.now();
+    const room = {
+      code: roomCode,
+      createdAt: now,
+      updatedAt: now,
+      hostId: app.playerId,
+      status: "lobby",
+      phase: "lobby",
+      roundNumber: 0,
+      promptHistory: [],
+      lastWinnerId: "",
+      settings: {
+        rounds: Number($("#roundCountSelect").value),
+        mode: $("#roomModeSelect").value,
+        difficulty: $("#difficultySelect").value,
+        answerSeconds: ANSWER_SECONDS,
+        voteSeconds: VOTE_SECONDS,
+        revealSeconds: REVEAL_SECONDS
+      },
+      players: {
+        [app.playerId]: createPlayerState(hostName, true)
+      },
+      currentRound: null,
+      roundHistory: [],
+      reports: {}
+    };
+
+    await getRoomRef(roomCode).set(room);
+    localStorage.setItem(STORAGE_KEYS.activeRoom, roomCode);
+    app.roomCode = roomCode;
+    subscribeToRoom(roomCode);
+    showToast(`Room ${roomCode} is live.`);
+    playSound("success");
+  }
+
+  async function onJoinRoom(event) {
+    event.preventDefault();
+    const code = normalizeRoomCode($("#roomCodeInput").value);
+    const nickname = normalizeName($("#nicknameInput").value || app.settings.name || "Player");
+    if (!code || code.length !== 6) {
+      showToast("Enter a valid 6-digit room code.");
+      return;
+    }
+    if (!nickname) {
+      showToast("Enter your nickname.");
+      return;
+    }
+    await joinRoom(code, nickname);
+  }
+
+  async function onQuickJoin(event) {
+    event.preventDefault();
+    $("#roomCodeInput").value = normalizeRoomCode($("#quickJoinCode").value);
+    $("#nicknameInput").value = app.settings.name || "";
+    setScreen("screen-join");
+  }
+
+  function createPlayerState(name, isHost) {
+    return {
+      id: app.playerId,
+      authUid: app.authUid || "",
+      name,
+      score: 0,
+      streak: 0,
+      badges: [],
+      ready: isHost,
+      kicked: false,
+      connected: true,
+      joinedAt: Date.now(),
+      lastSeen: Date.now(),
+      isHost
+    };
+  }
+
+  async function joinRoom(code, nickname) {
+    if (!app.firebaseEnabled) {
+      showToast("Firebase config is required for online joining.");
+      return;
+    }
+
+    const roomRef = getRoomRef(code);
+    const snapshot = await roomRef.get();
+    if (!snapshot.exists) {
+      showToast("Room not found.");
+      return;
+    }
+
+    const room = snapshot.data();
+    const players = getPlayers(room);
+    const existingSelf = room.players?.[app.playerId];
+    const activeCount = players.filter((player) => !player.kicked).length;
+    const locked = room.phase !== "lobby" && !existingSelf;
+
+    if (locked) {
+      showToast("Game already started. Rejoin only works for players already in the room.");
+      return;
+    }
+    if (!existingSelf && activeCount >= MAX_PLAYERS) {
+      showToast("Room is full.");
+      return;
+    }
+
+    app.settings.name = nickname;
+    persistSettings();
+
+    await roomRef.update({
+      [`players.${app.playerId}`]: {
+        ...(existingSelf || {}),
+        id: app.playerId,
+        authUid: app.authUid || "",
+        name: nickname,
+        score: existingSelf?.score || 0,
+        streak: existingSelf?.streak || 0,
+        badges: existingSelf?.badges || [],
+        ready: existingSelf?.ready || false,
+        kicked: false,
+        connected: true,
+        joinedAt: existingSelf?.joinedAt || Date.now(),
+        lastSeen: Date.now(),
+        isHost: room.hostId === app.playerId
+      },
+      updatedAt: Date.now()
+    });
+
+    localStorage.setItem(STORAGE_KEYS.activeRoom, code);
+    app.roomCode = code;
+    subscribeToRoom(code);
+    playSound("join");
+  }
+
+  async function resumeLastRoom() {
+    const code = localStorage.getItem(STORAGE_KEYS.activeRoom);
+    if (!code) {
+      return;
+    }
+
+    const snapshot = await getRoomRef(code).get();
+    if (!snapshot.exists) {
+      localStorage.removeItem(STORAGE_KEYS.activeRoom);
+      return;
+    }
+
+    const room = snapshot.data();
+    const existingSelf = room.players?.[app.playerId];
+    if (!existingSelf || existingSelf.kicked) {
+      localStorage.removeItem(STORAGE_KEYS.activeRoom);
+      return;
+    }
+
+    await getRoomRef(code).update({
+      [`players.${app.playerId}.connected`]: true,
+      [`players.${app.playerId}.lastSeen`]: Date.now(),
+      updatedAt: Date.now()
+    });
+
+    app.roomCode = code;
+    subscribeToRoom(code);
+    showToast(`Rejoined room ${code}.`);
+  }
+
+  function getRoomRef(code) {
+    return window.FirebaseService.db.collection("rooms").doc(code);
+  }
+
+  async function createUniqueRoomCode() {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const snapshot = await getRoomRef(code).get();
+      if (!snapshot.exists) {
+        return code;
+      }
+    }
+    throw new Error("Could not generate a unique room code.");
+  }
+
+  function subscribeToRoom(code) {
+    stopRoomListeners();
+    app.unsubscribeRoom = getRoomRef(code).onSnapshot(async (snapshot) => {
+      if (!snapshot.exists) {
+        showToast("Room closed.");
+        leaveRoomViewOnly();
+        setScreen("screen-home");
+        return;
+      }
+
+      const previousRevealIndex = app.room?.currentRound?.revealIndex ?? -1;
+      const room = snapshot.data();
+      app.room = room;
+      app.roomCode = room.code;
+      localStorage.setItem(STORAGE_KEYS.activeRoom, room.code);
+
+      const me = room.players?.[app.playerId];
+      if (!me || me.kicked) {
+        showToast("You were removed from the room.");
+        leaveRoomViewOnly();
+        setScreen("screen-home");
+        return;
+      }
+
+      if (room.phase !== "reveal") {
+        app.lastRevealIndex = -1;
+      } else {
+        app.lastRevealIndex = previousRevealIndex;
+      }
+      syncRoomUI();
+      ensureHeartbeat();
+      await maybeRepairPresence(room);
+    }, (error) => {
+      console.error(error);
+      showToast("Realtime sync lost. Check your connection.");
+    });
+  }
+
+  function stopRoomListeners() {
+    if (app.unsubscribeRoom) {
+      app.unsubscribeRoom();
+      app.unsubscribeRoom = null;
+    }
+    clearInterval(app.tickHandle);
+    clearInterval(app.heartbeatHandle);
+    app.tickHandle = null;
+    app.heartbeatHandle = null;
+  }
+
+  function leaveRoomViewOnly() {
+    stopRoomListeners();
+    app.room = null;
+    app.roomCode = "";
+    app.lastRevealIndex = -1;
+    localStorage.removeItem(STORAGE_KEYS.activeRoom);
+  }
+
+  function getPlayers(room = app.room) {
+    return Object.values(room?.players || {}).filter((player) => !player.kicked);
+  }
+
+  function getMe(room = app.room) {
+    return room?.players?.[app.playerId] || null;
+  }
+
+  function isHost(room = app.room) {
+    return room?.hostId === app.playerId;
+  }
+
+  function syncRoomUI() {
+    if (!app.room) {
+      return;
+    }
+
+    renderLobbyMeta();
+    renderPlayers();
+    renderPhase();
+    ensureTicking();
+  }
+
+  function renderLobbyMeta() {
+    const room = app.room;
+    $("#roomCodeLabel").textContent = room.code;
+    $("#hostNameLabel").textContent = room.players?.[room.hostId]?.name || "Unknown";
+    $("#roundsLabel").textContent = `${room.settings.rounds}`;
+    $("#modeLabel").textContent = humanize(room.settings.mode);
+    $("#difficultyLabel").textContent = humanize(room.settings.difficulty);
+  }
+
+  function renderPlayers() {
+    const room = app.room;
+    const wrapper = $("#lobbyPlayers");
+    wrapper.innerHTML = "";
+    const players = getPlayers(room).sort((a, b) => a.joinedAt - b.joinedAt);
+    const template = $("#playerCardTemplate");
+
+    players.forEach((player) => {
+      const node = template.content.firstElementChild.cloneNode(true);
+      node.querySelector(".player-card__name").textContent = player.name;
+      node.querySelector(".player-card__ready").textContent = player.connected
+        ? (player.ready ? "Ready" : "Waiting")
+        : "Reconnecting...";
+      node.classList.toggle("is-host", room.hostId === player.id);
+      node.classList.toggle("is-ready", player.ready);
+      const kickButton = node.querySelector(".player-card__kick");
+      if (isHost() && player.id !== app.playerId && room.phase === "lobby") {
+        node.classList.add("can-kick");
+        kickButton.dataset.kickId = player.id;
+      }
+      wrapper.appendChild(node);
+    });
+
+    const allReady = players.length > 1 && players.every((player) => player.ready || !player.connected);
+    $("#startGameBtn").disabled = !isHost(room) || players.length < 2;
+    $("#startGameBtn").classList.toggle("is-hidden", room.phase !== "lobby");
+    $("#readyBtn").classList.toggle("is-hidden", room.phase !== "lobby");
+    $("#readyBtn").textContent = getMe(room)?.ready ? "Ready ✓" : "Ready";
+    $("#lobbyHint").textContent = allReady
+      ? "The squad is locked in. Host can start anytime."
+      : `Players online: ${players.length}/${MAX_PLAYERS}`;
+  }
+
+  function renderPhase() {
+    const room = app.room;
+    const phase = room.phase;
+
+    if (phase === "lobby") {
+      setScreen("screen-lobby");
+      return;
+    }
+    if (phase === "answer") {
+      renderAnswerPhase();
+      setScreen("screen-gameplay");
+      return;
+    }
+    if (phase === "reveal") {
+      renderRevealPhase();
+      setScreen("screen-reveal");
+      return;
+    }
+    if (phase === "vote") {
+      renderVotePhase();
+      setScreen("screen-voting");
+      return;
+    }
+    if (phase === "results") {
+      renderResultsPhase();
+      setScreen("screen-results");
+      return;
+    }
+    if (phase === "final") {
+      renderFinalPhase();
+      setScreen("screen-final");
+    }
+  }
+
+  function renderAnswerPhase() {
+    const room = app.room;
+    const round = room.currentRound;
+    const targetName = room.players?.[round.targetId]?.name || "Mystery Target";
+    const existingAnswer = round.answers?.[app.playerId]?.text || "";
+    $("#roundNumberLabel").textContent = room.roundNumber;
+    $("#roundTotalLabel").textContent = room.settings.rounds;
+    $("#targetNameLabel").textContent = targetName;
+    $("#promptText").textContent = round.prompt;
+    $("#answerInput").value = existingAnswer;
+    $("#answerCount").textContent = `${existingAnswer.length} / 160`;
+  }
+
+  function renderRevealPhase() {
+    const room = app.room;
+    const round = room.currentRound || {};
+    const answers = getRoundAnswers(round);
+    const revealIndex = Math.min(round.revealIndex || 0, Math.max(answers.length - 1, 0));
+    const currentAnswer = answers[revealIndex];
+    $("#revealAnswerText").textContent = currentAnswer?.safeText || "The room is warming up...";
+    if (revealIndex !== app.lastRevealIndex) {
+      addLocalReaction("😂");
+      app.lastRevealIndex = revealIndex;
+    }
+  }
+
+  function renderVotePhase() {
+    const room = app.room;
+    const round = room.currentRound || {};
+    const answers = getRoundAnswers(round);
+    const selectedVote = round.votes?.[app.playerId] || "";
+    const template = $("#voteCardTemplate");
+    const wrapper = $("#voteList");
+    wrapper.innerHTML = "";
+
+    answers.forEach((answer) => {
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.querySelector(".vote-card__text").textContent = answer.safeText;
+      const voteButton = card.querySelector(".vote-card__vote");
+      const reportButton = card.querySelector(".vote-card__report");
+      voteButton.dataset.voteId = answer.authorId;
+      reportButton.dataset.reportId = answer.authorId;
+      card.classList.toggle("vote-card--selected", selectedVote === answer.authorId);
+      if (answer.authorId === app.playerId) {
+        card.classList.add("vote-card--disabled");
+        voteButton.textContent = "Your answer";
+      }
+      wrapper.appendChild(card);
+    });
+  }
+
+  function renderResultsPhase() {
+    const players = getSortedPlayersByScore();
+    $("#roundLeaderboard").innerHTML = players.map(renderLeaderboardRow).join("");
+    const lastWinner = app.room.players?.[app.room.lastWinnerId];
+    $("#streakBadge").textContent = lastWinner
+      ? `${lastWinner.name} is on a ${Math.max(1, lastWinner.streak)}x roast streak`
+      : "No streak yet";
+    $("#continueBtn").classList.toggle("is-hidden", !isHost());
+  }
+
+  function renderFinalPhase() {
+    const players = getSortedPlayersByScore();
+    const winner = players[0];
+    if (!winner) {
+      return;
+    }
+    $("#winnerLabel").textContent = winner.name;
+    $("#winnerSummary").textContent = `${winner.score} points. Crowned funniest in the room.`;
+    $("#finalLeaderboard").innerHTML = players.map(renderLeaderboardRow).join("");
+    if (window.confetti) {
+      confetti({ particleCount: 110, spread: 72, origin: { y: 0.62 } });
+    }
+  }
+
+  function renderLeaderboardRow(player, index) {
+    const crown = index === 0 ? " 👑" : "";
+    const streak = player.streak > 1 ? ` • ${player.streak}x streak` : "";
+    return `
+      <article class="leaderboard__item">
+        <div class="leaderboard__rank">${index + 1}</div>
+        <div>
+          <strong>${escapeHtml(player.name)}${crown}</strong>
+          <div class="helper-text">${player.connected ? "Online" : "Away"}${streak}</div>
+        </div>
+        <div class="leaderboard__score">${player.score}</div>
+      </article>
+    `;
+  }
+
+  function getSortedPlayersByScore() {
+    return getPlayers(app.room).sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+      return a.joinedAt - b.joinedAt;
+    });
+  }
+
+  function getRoundAnswers(round) {
+    return Object.values(round?.answers || {}).sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  function ensureTicking() {
+    if (app.tickHandle) {
+      return;
+    }
+    app.tickHandle = setInterval(onTick, 1000);
+  }
+
+  async function onTick() {
+    if (!app.room) {
+      return;
+    }
+
+    updateVisibleTimer();
+    if (!isHost(app.room)) {
+      return;
+    }
+
+    const now = Date.now();
+    if (app.room.phase === "answer" && now >= app.room.timerEndsAt) {
+      await closeAnswerPhase();
+    } else if (app.room.phase === "reveal" && now >= app.room.timerEndsAt) {
+      await advanceRevealPhase();
+    } else if (app.room.phase === "vote" && now >= app.room.timerEndsAt) {
+      await closeVotePhase();
+    } else if (app.room.phase === "results" && now >= app.room.timerEndsAt) {
+      await continueFromResults();
+    }
+  }
+
+  function updateVisibleTimer() {
+    const remaining = Math.max(0, Math.ceil(((app.room?.timerEndsAt || 0) - Date.now()) / 1000));
+    if (app.room.phase === "answer") {
+      $("#mainTimer").textContent = `${remaining}s`;
+    } else if (app.room.phase === "reveal") {
+      $("#revealTimer").textContent = `${remaining}s`;
+    } else if (app.room.phase === "vote") {
+      $("#voteTimer").textContent = `${remaining}s`;
+    }
+  }
+
+  function ensureHeartbeat() {
+    if (app.heartbeatHandle) {
+      return;
+    }
+    app.heartbeatHandle = setInterval(() => {
+      touchPresence().catch((error) => console.error(error));
+    }, HEARTBEAT_MS);
+  }
+
+  async function touchPresence() {
+    if (!app.roomCode || !app.firebaseEnabled || !app.room?.players?.[app.playerId]) {
+      return;
+    }
+    await getRoomRef(app.roomCode).update({
+      [`players.${app.playerId}.lastSeen`]: Date.now(),
+      [`players.${app.playerId}.connected`]: true,
+      updatedAt: Date.now()
+    });
+  }
+
+  async function maybeRepairPresence(room) {
+    const players = getPlayers(room);
+    const staleHost = room.players?.[room.hostId] && Date.now() - room.players[room.hostId].lastSeen > STALE_MS;
+
+    if (staleHost) {
+      const nextHost = players
+        .filter((player) => Date.now() - player.lastSeen <= STALE_MS)
+        .sort((a, b) => a.joinedAt - b.joinedAt)[0];
+      if (nextHost && nextHost.id === app.playerId) {
+        const updates = {
+          hostId: app.playerId,
+          [`players.${room.hostId}.isHost`]: false,
+          [`players.${app.playerId}.isHost`]: true,
+          updatedAt: Date.now()
+        };
+        await getRoomRef(room.code).update(updates);
+        showToast("Host disconnected. Host powers transferred to you.");
+      }
+    }
+
+    const staleUpdates = {};
+    let dirty = false;
+    players.forEach((player) => {
+      if (player.connected && Date.now() - player.lastSeen > STALE_MS) {
+        staleUpdates[`players.${player.id}.connected`] = false;
+        dirty = true;
+      }
+    });
+
+    if (dirty && isHost(room)) {
+      staleUpdates.updatedAt = Date.now();
+      await getRoomRef(room.code).update(staleUpdates);
+    }
+  }
+
+  async function toggleReady() {
+    if (!app.roomCode) {
+      return;
+    }
+    const me = getMe();
+    await getRoomRef(app.roomCode).update({
+      [`players.${app.playerId}.ready`]: !me.ready,
+      [`players.${app.playerId}.lastSeen`]: Date.now(),
+      updatedAt: Date.now()
+    });
+    playSound("tap");
+  }
+
+  async function kickPlayer(playerId) {
+    if (!isHost() || playerId === app.playerId) {
+      return;
+    }
+    await getRoomRef(app.roomCode).update({
+      [`players.${playerId}.kicked`]: true,
+      [`players.${playerId}.connected`]: false,
+      updatedAt: Date.now()
+    });
+    showToast("Player kicked.");
+  }
+
+  async function startGame() {
+    if (!isHost()) {
+      return;
+    }
+    const players = getPlayers().filter((player) => !player.kicked);
+    if (players.length < 2) {
+      showToast("At least 2 players are needed.");
+      return;
+    }
+    await launchRound(1);
+    playSound("start");
+  }
+
+  async function launchRound(roundNumber) {
+    const players = getPlayers().filter((player) => !player.kicked);
+    const target = pickTarget(players, app.room);
+    const prompt = pickPrompt(app.room.settings.mode, app.room.settings.difficulty, app.room.promptHistory || []);
+    const roundId = `round-${roundNumber}`;
+    const currentRound = {
+      id: roundId,
+      targetId: target.id,
+      prompt: prompt.text,
+      promptId: prompt.id,
+      revealIndex: 0,
+      answers: {},
+      votes: {},
+      reactions: []
+    };
+
+    await getRoomRef(app.roomCode).update({
+      status: "playing",
+      phase: "answer",
+      roundNumber,
+      timerEndsAt: Date.now() + ANSWER_SECONDS * 1000,
+      currentRound,
+      promptHistory: [...(app.room.promptHistory || []), prompt.id],
+      updatedAt: Date.now()
+    });
+  }
+
+  function pickTarget(players, room) {
+    const previousTarget = room.currentRound?.targetId;
+    const pool = players.filter((player) => player.id !== previousTarget);
+    return randomFrom(pool.length ? pool : players);
+  }
+
+  function pickPrompt(mode, difficulty, history) {
+    const exactPool = PROMPTS.filter((prompt) => prompt.mode === mode && prompt.difficulty === difficulty && !history.includes(prompt.id));
+    const modePool = PROMPTS.filter((prompt) => prompt.mode === mode && !history.includes(prompt.id));
+    const difficultyPool = PROMPTS.filter((prompt) => prompt.difficulty === difficulty && !history.includes(prompt.id));
+    const fallbackPool = PROMPTS.filter((prompt) => !history.includes(prompt.id));
+    return randomFrom(exactPool.length ? exactPool : modePool.length ? modePool : difficultyPool.length ? difficultyPool : fallbackPool);
+  }
+
+  function randomFrom(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  async function submitAnswer(event) {
+    event.preventDefault();
+    if (!app.room || app.room.phase !== "answer") {
+      return;
+    }
+
+    const rawText = $("#answerInput").value.trim().slice(0, 160);
+    const safeText = sanitizeAnswer(rawText, app.room.settings.mode);
+    const answerText = safeText || "No roast, just vibes.";
+
+    await getRoomRef(app.roomCode).update({
+      [`currentRound.answers.${app.playerId}`]: {
+        authorId: app.playerId,
+        text: rawText,
+        safeText: answerText,
+        createdAt: Date.now()
+      },
+      [`players.${app.playerId}.lastSeen`]: Date.now(),
+      updatedAt: Date.now()
+    });
+    showToast("Roast submitted.");
+    playSound("submit");
+  }
+
+  function sanitizeAnswer(value, mode) {
+    const source = mode === "family" ? STRICT_BAD_WORDS : BAD_WORDS;
+    let sanitized = value;
+    source.forEach((word) => {
+      const regex = new RegExp(`\\b${escapeRegex(word)}\\b`, "gi");
+      sanitized = sanitized.replace(regex, "*".repeat(word.length));
+    });
+    return sanitized;
+  }
+
+  function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  async function closeAnswerPhase() {
+    const room = app.room;
+    if (!room || room.phase !== "answer") {
+      return;
+    }
+
+    // Missing answers become playful placeholders so the round can always continue.
+    const answers = { ...(room.currentRound?.answers || {}) };
+    getPlayers(room).forEach((player) => {
+      if (!answers[player.id]) {
+        answers[player.id] = {
+          authorId: player.id,
+          text: "",
+          safeText: "No roast, just vibes.",
+          createdAt: Date.now()
+        };
+      }
+    });
+
+    await getRoomRef(app.roomCode).update({
+      phase: "reveal",
+      timerEndsAt: Date.now() + REVEAL_SECONDS * 1000,
+      currentRound: {
+        ...room.currentRound,
+        answers,
+        revealIndex: 0
+      },
+      updatedAt: Date.now()
+    });
+  }
+
+  async function advanceRevealPhase() {
+    const room = app.room;
+    const answers = getRoundAnswers(room.currentRound);
+    const nextIndex = (room.currentRound?.revealIndex || 0) + 1;
+
+    if (nextIndex >= answers.length) {
+      await getRoomRef(app.roomCode).update({
+        phase: "vote",
+        timerEndsAt: Date.now() + VOTE_SECONDS * 1000,
+        currentRound: {
+          ...room.currentRound,
+          revealIndex: Math.max(0, answers.length - 1)
+        },
+        updatedAt: Date.now()
+      });
+      return;
+    }
+
+    await getRoomRef(app.roomCode).update({
+      phase: "reveal",
+      timerEndsAt: Date.now() + REVEAL_SECONDS * 1000,
+      [`currentRound.revealIndex`]: nextIndex,
+      updatedAt: Date.now()
+    });
+  }
+
+  async function voteForAnswer(answerOwnerId) {
+    const round = app.room.currentRound || {};
+    if (answerOwnerId === app.playerId || app.room.phase !== "vote") {
+      return;
+    }
+    await getRoomRef(app.roomCode).update({
+      [`currentRound.votes.${app.playerId}`]: answerOwnerId,
+      [`players.${app.playerId}.lastSeen`]: Date.now(),
+      updatedAt: Date.now()
+    });
+    playSound("tap");
+  }
+
+  async function reportAnswer(answerOwnerId) {
+    if (!app.roomCode) {
+      return;
+    }
+    const reports = app.room.reports || {};
+    const roundReports = reports[app.room.currentRound.id] || [];
+    const alreadyReported = roundReports.some((item) => item.answerOwnerId === answerOwnerId && item.reporterId === app.playerId);
+    if (alreadyReported) {
+      showToast("Already reported.");
+      return;
+    }
+
+    const nextReports = [
+      ...roundReports,
+      {
+        answerOwnerId,
+        reporterId: app.playerId,
+        createdAt: Date.now()
+      }
+    ];
+
+    await getRoomRef(app.roomCode).update({
+      [`reports.${app.room.currentRound.id}`]: nextReports,
+      updatedAt: Date.now()
+    });
+    showToast("Answer reported.");
+  }
+
+  async function closeVotePhase() {
+    const room = app.room;
+    const round = room.currentRound || {};
+    const voteCounts = {};
+
+    Object.values(round.votes || {}).forEach((answerOwnerId) => {
+      voteCounts[answerOwnerId] = (voteCounts[answerOwnerId] || 0) + 1;
+    });
+
+    const nextPlayers = { ...(room.players || {}) };
+    let lastWinnerId = "";
+    let highestVotes = -1;
+
+    // Points come from votes, and repeat winners get a streak bonus to keep momentum high.
+    getPlayers(room).forEach((player) => {
+      const votes = voteCounts[player.id] || 0;
+      if (votes > highestVotes) {
+        highestVotes = votes;
+        lastWinnerId = player.id;
+      }
+    });
+
+    getPlayers(room).forEach((player) => {
+      const votes = voteCounts[player.id] || 0;
+      const wonRound = player.id === lastWinnerId && votes > 0;
+      const currentStreak = wonRound ? (nextPlayers[player.id].streak || 0) + 1 : 0;
+      const bonus = wonRound ? currentStreak * 25 : 0;
+      nextPlayers[player.id] = {
+        ...nextPlayers[player.id],
+        score: (nextPlayers[player.id].score || 0) + votes * 100 + bonus,
+        streak: currentStreak,
+        badges: wonRound && currentStreak >= 2
+          ? Array.from(new Set([...(nextPlayers[player.id].badges || []), `${currentStreak}x streak`]))
+          : nextPlayers[player.id].badges || []
+      };
+    });
+
+    const roundSummary = {
+      id: round.id,
+      targetId: round.targetId,
+      prompt: round.prompt,
+      winnerId: lastWinnerId,
+      votes: voteCounts,
+      answers: getRoundAnswers(round).map((answer) => ({
+        authorId: answer.authorId,
+        safeText: answer.safeText
+      }))
+    };
+
+    await getRoomRef(app.roomCode).update({
+      players: nextPlayers,
+      phase: "results",
+      timerEndsAt: Date.now() + RESULTS_SECONDS * 1000,
+      lastWinnerId,
+      roundHistory: [...(room.roundHistory || []), roundSummary],
+      updatedAt: Date.now()
+    });
+  }
+
+  async function continueFromResults() {
+    if (!isHost()) {
+      return;
+    }
+    const nextRound = (app.room.roundNumber || 0) + 1;
+    if (nextRound > app.room.settings.rounds) {
+      await getRoomRef(app.roomCode).update({
+        phase: "final",
+        status: "finished",
+        timerEndsAt: null,
+        updatedAt: Date.now()
+      });
+      return;
+    }
+    await launchRound(nextRound);
+  }
+
+  async function shareRoomCode() {
+    if (!app.roomCode) {
+      return;
+    }
+    const message = `Join my Roast Me If You Can room: ${app.roomCode}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Roast Me If You Can", text: message });
+        return;
+      } catch {
+        /* Fall back to WhatsApp URL. */
+      }
+    }
+    window.open(whatsappUrl, "_blank");
+  }
+
+  async function shareResults() {
+    const winner = getSortedPlayersByScore()[0];
+    const text = winner
+      ? `${winner.name} won Roast Me If You Can with ${winner.score} points.`
+      : "We just finished a Roast Me If You Can match.";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Roast Me If You Can", text });
+        return;
+      } catch {
+        /* Fall through to toast. */
+      }
+    }
+    showToast(text);
+  }
+
+  async function downloadResultsCard() {
+    if (!window.html2canvas) {
+      showToast("Screenshot helper not loaded.");
+      return;
+    }
+    const canvas = await html2canvas($("#resultsCard"), { backgroundColor: null, scale: 2 });
+    const link = document.createElement("a");
+    link.download = `roast-room-${app.roomCode || "winner"}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Results card downloaded.");
+  }
+
+  function toggleSound() {
+    app.settings.sound = app.settings.sound === "on" ? "off" : "on";
+    persistSettings();
+    applySettings();
+  }
+
+  function toggleTheme() {
+    app.settings.theme = app.settings.theme === "dark" ? "light" : "dark";
+    persistSettings();
+    applySettings();
+  }
+
+  function saveProfileSettings() {
+    app.settings.name = normalizeName($("#savedNameInput").value);
+    app.settings.theme = $("#themeSelect").value;
+    app.settings.sound = $("#soundSelect").value;
+    persistSettings();
+    fillSavedNameInputs();
+    applySettings();
+    showToast("Settings saved.");
+  }
+
+  function addLocalReaction(emoji) {
+    const chip = document.createElement("span");
+    chip.textContent = emoji;
+    $("#reactionBurst").appendChild(chip);
+    setTimeout(() => chip.remove(), 1600);
+    playSound("reaction");
+  }
+
+  async function markPlayerDisconnected() {
+    if (!app.firebaseEnabled || !app.roomCode || !app.room?.players?.[app.playerId]) {
+      return;
+    }
+    try {
+      await getRoomRef(app.roomCode).update({
+        [`players.${app.playerId}.connected`]: false,
+        [`players.${app.playerId}.lastSeen`]: Date.now(),
+        updatedAt: Date.now()
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  function humanize(value) {
+    return {
+      family: "Family Safe",
+      savage: "Savage",
+      cousins: "Cousins Mode",
+      hinglish: "Hindi / Hinglish",
+      easy: "Easy",
+      hard: "Hard",
+      morefunny: "More Funny"
+    }[value] || value;
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function playSound(type) {
+    if (app.settings.sound !== "on") {
+      return;
+    }
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      return;
+    }
+    if (!app.soundContext) {
+      app.soundContext = new AudioContextClass();
+    }
+
+    const audio = app.soundContext;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    const now = audio.currentTime;
+    const tones = {
+      tap: [420, 0.05],
+      join: [520, 0.12],
+      submit: [620, 0.12],
+      success: [700, 0.18],
+      reaction: [780, 0.06],
+      start: [360, 0.2]
+    };
+    const [frequency, duration] = tones[type] || [500, 0.08];
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+  }
+})();

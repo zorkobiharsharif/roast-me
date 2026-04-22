@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Roast Me If You Can</title>
+  <meta name="description" content="A modern realtime multiplayer roast party game for friends and cousins.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+    <div class="noise"></div>
+
+    <header class="topbar glass">
+      <button class="icon-pill" id="soundToggle" type="button" aria-label="Toggle sound">
+        <span class="icon-pill__emoji">🔊</span>
+        <span class="icon-pill__text">Sound</span>
+      </button>
+      <div class="topbar__brand">Roast Me If You Can</div>
+      <button class="icon-pill" id="themeToggle" type="button" aria-label="Toggle theme">
+        <span class="icon-pill__emoji">🌙</span>
+        <span class="icon-pill__text">Dark</span>
+      </button>
+    </header>
+
+    <main class="screen-stack">
+      <section class="screen screen--active" id="screen-splash">
+        <div class="hero-card glass">
+          <div class="hero-card__badge">Realtime Party Game</div>
+          <h1>Roast Me If You Can</h1>
+          <p class="hero-card__subtitle">Anonymous roasts. Live votes. Meme-chaos leaderboard.</p>
+          <div class="hero-card__actions">
+            <button class="primary-btn pulse" data-action="go-home">Play Now</button>
+          </div>
+          <div class="hero-card__chips">
+            <span>Fast rooms</span>
+            <span>Firebase ready</span>
+            <span>Mobile-first</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-home">
+        <div class="panel glass">
+          <div class="brand-lockup">
+            <div class="brand-lockup__emoji">🔥</div>
+            <div>
+              <p class="eyebrow">Party starts here</p>
+              <h2>Bring the funniest energy in the room</h2>
+            </div>
+          </div>
+
+          <div class="home-actions">
+            <button class="primary-btn" data-action="open-create">Create Room</button>
+            <button class="secondary-btn" data-action="open-join">Join Room</button>
+          </div>
+
+          <form class="quick-join glass-lite" id="quickJoinForm">
+            <label>
+              <span>Join with code</span>
+              <input id="quickJoinCode" type="text" maxlength="6" inputmode="numeric" placeholder="123456">
+            </label>
+            <button class="primary-btn primary-btn--small" type="submit">Jump In</button>
+          </form>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Modes</h3>
+              <p>Easy, Hard, More Funny plus Family Safe, Savage, Cousins, and Hinglish vibes.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Realtime</h3>
+              <p>Room sync, answer reveals, voting, scores, reconnects, and host transfer.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Viral</h3>
+              <p>WhatsApp sharing, screenshot card, streak badges, confetti, reactions, and daily prompt.</p>
+            </article>
+          </div>
+
+          <div class="daily-prompt glass-lite">
+            <p class="eyebrow">Daily funniest prompt</p>
+            <p id="dailyPromptText"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-create">
+        <div class="panel glass">
+          <div class="panel__head">
+            <button class="ghost-btn" data-action="go-home" type="button">Back</button>
+            <h2>Create Room</h2>
+          </div>
+          <form id="createRoomForm" class="form-grid">
+            <label>
+              <span>Host name</span>
+              <input id="hostNameInput" type="text" maxlength="18" placeholder="Captain Roast">
+            </label>
+            <label>
+              <span>Rounds</span>
+              <select id="roundCountSelect">
+                <option value="3">3 rounds</option>
+                <option value="5" selected>5 rounds</option>
+                <option value="10">10 rounds</option>
+              </select>
+            </label>
+            <label>
+              <span>Game vibe</span>
+              <select id="roomModeSelect">
+                <option value="family">Family Safe</option>
+                <option value="savage">Savage</option>
+                <option value="cousins">Cousins Mode</option>
+                <option value="hinglish">Hindi / Hinglish</option>
+              </select>
+            </label>
+            <label>
+              <span>Roast meter</span>
+              <select id="difficultySelect">
+                <option value="easy">Easy</option>
+                <option value="hard">Hard</option>
+                <option value="morefunny" selected>More Funny</option>
+              </select>
+            </label>
+            <button class="primary-btn" type="submit">Create Room</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-join">
+        <div class="panel glass">
+          <div class="panel__head">
+            <button class="ghost-btn" data-action="go-home" type="button">Back</button>
+            <h2>Join Room</h2>
+          </div>
+          <form id="joinRoomForm" class="form-grid">
+            <label>
+              <span>Room code</span>
+              <input id="roomCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="654321">
+            </label>
+            <label>
+              <span>Nickname</span>
+              <input id="nicknameInput" type="text" maxlength="18" placeholder="Meme Machine">
+            </label>
+            <button class="primary-btn" type="submit">Join Instantly</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-lobby">
+        <div class="panel glass">
+          <div class="room-header">
+            <div>
+              <p class="eyebrow">Lobby</p>
+              <h2>Room <span id="roomCodeLabel">------</span></h2>
+            </div>
+            <button class="secondary-btn secondary-btn--small" id="shareRoomBtn" type="button">Share</button>
+          </div>
+
+          <div class="room-meta">
+            <div class="meta-pill"><span>Host</span><strong id="hostNameLabel">-</strong></div>
+            <div class="meta-pill"><span>Rounds</span><strong id="roundsLabel">-</strong></div>
+            <div class="meta-pill"><span>Mode</span><strong id="modeLabel">-</strong></div>
+            <div class="meta-pill"><span>Funny</span><strong id="difficultyLabel">-</strong></div>
+          </div>
+
+          <div class="player-grid" id="lobbyPlayers"></div>
+
+          <div class="lobby-actions">
+            <button class="secondary-btn" id="readyBtn" type="button">Ready</button>
+            <button class="primary-btn" id="startGameBtn" type="button">Start Game</button>
+          </div>
+
+          <p class="helper-text" id="lobbyHint">Waiting for the squad...</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-gameplay">
+        <div class="panel glass">
+          <div class="round-topline">
+            <div class="round-chip">Round <span id="roundNumberLabel">1</span>/<span id="roundTotalLabel">5</span></div>
+            <div class="timer-chip" id="mainTimer">30s</div>
+          </div>
+          <div class="target-card glass-lite">
+            <p class="eyebrow">Roast target</p>
+            <h2 id="targetNameLabel">Player Name</h2>
+            <p id="promptText">Prompt appears here.</p>
+          </div>
+          <form id="answerForm" class="answer-box">
+            <textarea id="answerInput" maxlength="160" placeholder="Drop your funniest line here..."></textarea>
+            <div class="answer-box__footer">
+              <span id="answerCount">0 / 160</span>
+              <button class="primary-btn" type="submit">Submit Roast</button>
+            </div>
+          </form>
+          <div class="reaction-row">
+            <button class="emoji-btn" data-reaction="😂" type="button">😂</button>
+            <button class="emoji-btn" data-reaction="🔥" type="button">🔥</button>
+            <button class="emoji-btn" data-reaction="💀" type="button">💀</button>
+            <button class="emoji-btn" data-reaction="😮" type="button">😮</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-reveal">
+        <div class="panel glass">
+          <div class="round-topline">
+            <div class="round-chip">Reveal Time</div>
+            <div class="timer-chip" id="revealTimer">8s</div>
+          </div>
+          <div class="reveal-stage glass-lite">
+            <p class="eyebrow">Anonymous roast</p>
+            <blockquote id="revealAnswerText">Answer reveal text</blockquote>
+            <div class="reaction-burst" id="reactionBurst"></div>
+          </div>
+          <p class="helper-text">React now. Voting opens after every roast is revealed.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-voting">
+        <div class="panel glass">
+          <div class="round-topline">
+            <div class="round-chip">Vote the funniest</div>
+            <div class="timer-chip" id="voteTimer">15s</div>
+          </div>
+          <div class="vote-list" id="voteList"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-results">
+        <div class="panel glass">
+          <div class="panel__head">
+            <div>
+              <p class="eyebrow">Round results</p>
+              <h2>Leaderboard is moving</h2>
+            </div>
+            <div class="badge" id="streakBadge">No streak yet</div>
+          </div>
+          <div class="leaderboard" id="roundLeaderboard"></div>
+          <button class="primary-btn" id="continueBtn" type="button">Next Round</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-final">
+        <div class="panel glass final-panel" id="resultsCard">
+          <p class="eyebrow">Final winner</p>
+          <h2 id="winnerLabel">Champion</h2>
+          <p id="winnerSummary">Owned the room.</p>
+          <div class="winner-crown">👑</div>
+          <div class="leaderboard" id="finalLeaderboard"></div>
+          <div class="final-actions">
+            <button class="primary-btn" id="shareResultsBtn" type="button">Share Results</button>
+            <button class="secondary-btn" id="screenshotBtn" type="button">Screenshot Card</button>
+            <button class="ghost-btn" data-action="go-home" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-settings">
+        <div class="panel glass">
+          <div class="panel__head">
+            <button class="ghost-btn" data-action="go-home" type="button">Back</button>
+            <h2>Profile & Settings</h2>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Saved name</span>
+              <input id="savedNameInput" type="text" maxlength="18" placeholder="Your nickname">
+            </label>
+            <label>
+              <span>Theme</span>
+              <select id="themeSelect">
+                <option value="dark">Dark mode</option>
+                <option value="light">Light mode</option>
+              </select>
+            </label>
+            <label>
+              <span>Sound</span>
+              <select id="soundSelect">
+                <option value="on">On</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <button class="primary-btn" id="saveSettingsBtn" type="button">Save Settings</button>
+          </div>
+          <div class="glass-lite tips-card">
+            <p class="eyebrow">Safety</p>
+            <p>Bad words are filtered, answers can be reported, and Family Safe mode keeps prompts extra clean.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav glass">
+      <button class="nav-btn nav-btn--active" data-action="go-home" type="button">Home</button>
+      <button class="nav-btn" data-action="open-create" type="button">Create</button>
+      <button class="nav-btn" data-action="open-join" type="button">Join</button>
+      <button class="nav-btn" data-action="open-settings" type="button">Settings</button>
+    </nav>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <template id="playerCardTemplate">
+    <article class="player-card">
+      <div class="player-card__head">
+        <strong class="player-card__name"></strong>
+        <span class="player-card__host">Host</span>
+      </div>
+      <div class="player-card__meta">
+        <span class="player-card__ready">Waiting</span>
+        <button class="player-card__kick ghost-btn" type="button">Kick</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="voteCardTemplate">
+    <article class="vote-card">
+      <div class="vote-card__text"></div>
+      <div class="vote-card__footer">
+        <span>Anonymous roast</span>
+        <div class="vote-card__actions">
+          <button class="ghost-btn vote-card__report" type="button">Report</button>
+          <button class="secondary-btn secondary-btn--small vote-card__vote" type="button">Vote</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
