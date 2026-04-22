@@ -19,11 +19,27 @@
 
   const ANSWER_SECONDS = 30;
   const VOTE_SECONDS = 15;
-  const REVEAL_SECONDS = 6;
+  const REVEAL_SECONDS = 3;
   const RESULTS_SECONDS = 8;
   const HEARTBEAT_MS = 8000;
   const STALE_MS = 22000;
   const MAX_PLAYERS = 10;
+  const TARGET_NAME_ALIASES = [
+    "Rahul", "Aditi", "Priya", "Kabir", "Arjun", "Meera", "Rohan", "Sanya", "Tanya", "Dev",
+    "Nisha", "Aryan", "Kunal", "Simran", "Neha", "Aarav", "Yash", "Riya", "Ananya", "Vihaan",
+    "Ishita", "Zoya", "Manav", "Pihu", "Kavya", "Aman", "Rhea", "Varun", "Ankit", "Karan",
+    "Nidhi", "Mohit", "Sana", "Siddharth", "Kriti", "Harsh", "Aditya", "Devansh", "Rutuja",
+    "Rishabh", "Palak", "Yuvraj", "Muskaan", "Ayaan", "Sakshi", "Pranav", "Tanvi", "Rehan",
+    "Adi", "Naina", "Krish", "Tia", "Myra", "Ved", "Kiara", "Reyansh", "Shanaya", "Yuvaan",
+    "Riddhi", "Advik", "Ira", "Laksh", "Siya", "Ruhi", "Neil", "Pari", "Ishaan", "Samaira"
+  ];
+  const CUSTOM_TARGETS = [
+    { name: "Saiyam", type: "male" },
+    { name: "Shivi", type: "female" },
+    { name: "Shreya", type: "female" },
+    { name: "Shubh", type: "male" },
+    { name: "Woofy", type: "dog" }
+  ];
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -110,31 +126,75 @@
       "If Arjun was an exam question, why would everyone skip him on purpose?"
     ]),
     ...makePrompts("cousins", "morefunny", [
-      "If your cousin Adi entered a shaadi dance battle, what would aunties say first?",
-      "What family function role was Naina born to mess up every single time?",
-      "If Krish hid snacks from the cousins, what dramatic punishment should happen?",
-      "Which cousin would borrow your charger, your hoodie, and your peace?",
-      "If Tia became dadi's favorite for one day, what black magic happened?",
-      "What would happen if Arav was put in charge of family selfies?",
-      "If Myra got one microphone at a family dinner, what chaos follows?",
-      "What dish would Ved ruin even with full instructions from nani?",
-      "If Kiara became captain of the cousins group, what useless rule comes first?",
-      "What would happen if Reyansh tried to act grown up in front of elders?",
-      "If the cousins made a reality show about Shanaya, what's episode one called?",
-      "What would cousin Yuvaan be exposed for during antakshari?",
-      "If Riddhi got caught gossiping, what excuse would flop instantly?",
-      "What would happen if Advik guarded the dessert table for the family?",
-      "If Ira started family drama using only emojis, which ones would she use?",
-      "Which cousin gives side-eye like they pay all the household bills?",
-      "If Laksh was a wedding chore, which one would he avoid spectacularly?",
-      "What would happen if Siya was asked to keep one family secret?",
-      "If Ruhi turned one old baby photo into blackmail, what's the caption?",
-      "Which cousin acts rich after buying one iced coffee?",
-      "What would your whole family say if Neil tried to become the mature one?",
-      "If Pari hosted cousins game night, what rule would start a fight?",
-      "Which cousin would treat a simple grocery run like a mission film?",
-      "If Ishaan had to impress all the aunties, what tiny thing ruins it?",
-      "What line would dadi say after hearing Samaira's latest genius plan?"
+      "Which cousin would get roasted first in a shaadi dance battle, and why?",
+      "Who is the family complaint box, and what do they complain about most?",
+      "Which cousin has the most irritating talent in the whole group?",
+      "Who is the official family feku, and what lie do they tell with full confidence?",
+      "Which cousin acts like the beauty queen of every family function?",
+      "Which family function job is one cousin guaranteed to mess up every time?",
+      "If one cousin hid all the snacks, what dramatic punishment should the family give?",
+      "Which cousin borrows your charger, your hoodie, and your peace together?",
+      "If one cousin became dadi's favorite for one day, what suspicious miracle happened?",
+      "Who should never be put in charge of family selfies?",
+      "If one cousin got a microphone at dinner, what chaos would start first?",
+      "Which cousin would ruin a dish even with full instructions from nani?",
+      "If one cousin became captain of the cousins group, what useless rule would come first?",
+      "Which cousin tries hardest to act mature in front of elders and fails immediately?",
+      "If the cousins made a reality show, who would be the main character and why?",
+      "Which cousin would get exposed first during antakshari?",
+      "If one cousin got caught gossiping, what excuse would flop instantly?",
+      "Who should never be allowed to guard the dessert table for the whole family?",
+      "If one cousin started family drama using only emojis, which emojis would appear first?",
+      "Which cousin gives side-eye like they personally pay everyone's bills?",
+      "If one cousin had a complaint box, what would be written in it every day?",
+      "Who is the most feku cousin, and what fake story would they repeat forever?",
+      "Which cousin acts beautiful first, helpful never?",
+      "If one cousin had to keep a family secret, how fast would it leak?",
+      "Which cousin would turn an old baby photo into blackmail first?",
+      "Who acts rich after buying one iced coffee?",
+      "Which cousin would try hardest to become the mature one and still fail?",
+      "If one cousin hosted cousins game night, what rule would start the first fight?",
+      "Which cousin treats a simple grocery run like a Bollywood mission scene?",
+      "Who would try hardest to impress all the aunties and still mess it up?"
+    ]),
+    ...makePrompts("cousins", "hard", [
+      "Which cousin acts like the family complaint box but creates the most problems?",
+      "Which cousin gets irritated fastest over the tiniest thing?",
+      "If one cousin became head of family discipline, what unfair rule would they invent?",
+      "Who is pure feku energy, and what fake flex would they say next?",
+      "Which cousin tries to act innocent after gossiping and still gets exposed?",
+      "Which cousin behaves like the beauty queen of the house with zero reason?",
+      "If one cousin got a one-star customer review from the family, what would it say?",
+      "Who should never get control of the wedding playlist for even five minutes?",
+      "Which cousin acts busiest while doing absolutely nothing useful?",
+      "If one cousin became the family spokesperson, what embarrassing line would they say first?",
+      "Which cousin starts drama and then watches it like a Netflix series?",
+      "Who should never be trusted to guard the gift table?",
+      "Which cousin gives advice like a life coach but lives like total chaos?",
+      "If one cousin made a grand entry at a family function, what would ruin it in ten seconds?",
+      "Which cousin acts the most sanskari in front of elders and the most unhinged in the cousins chat?",
+      "If one cousin wrote their own intro, what fake achievement would be included?",
+      "Which cousin gets irritated when life does not follow their personal script?",
+      "If one cousin became head of family gossip, what breaking news would they push first?",
+      "Which cousin acts like the main character every time someone opens a camera?",
+      "If one cousin had a complaint box, what petty issue would fill page one?"
+    ]),
+    ...makePrompts("cousins", "easy", [
+      "Which cousin gets irritated over the smallest things?",
+      "If one cousin had a complaint box, what would always be inside?",
+      "Which cousin is the cutest drama machine in the family?",
+      "If one cousin tried to look extra beautiful for a normal dinner, what happens?",
+      "Who is the sweetest feku in the cousins group?",
+      "If one cousin had to organize all the cousins, what funny mistake happens first?",
+      "Which cousin gives the funniest reactions at family functions?",
+      "If one cousin tried to stay serious for one full hour, what ruins it?",
+      "Who is most likely to start laughing at the wrong time?",
+      "If one cousin became in charge of dessert, what would the family worry about?",
+      "Which cousin acts the most innocent after clearly doing the mischief?",
+      "If one cousin had a personal fan club in the family, what would it be called?",
+      "Which cousin treats every small issue like breaking news?",
+      "If one cousin had a beauty pageant speech, what line would they say?",
+      "Which cousin could turn simple chai time into a full event?"
     ]),
     ...makePrompts("hinglish", "morefunny", [
       "Agar Rahul ek vegetable hota, toh uski vibe kaunsi flop sabzi jaisi hoti?",
@@ -811,7 +871,7 @@
     $("#roundNumberLabel").textContent = room.roundNumber;
     $("#roundTotalLabel").textContent = room.settings.rounds;
     $("#targetNameLabel").textContent = targetName;
-    $("#promptText").textContent = round.prompt;
+    $("#promptText").textContent = personalizePrompt(round.prompt, targetName);
     $("#answerInput").value = existingAnswer;
     $("#answerCount").textContent = `${existingAnswer.length} / 160`;
     $("#answerInput").disabled = mySubmittedAnswer;
@@ -1092,6 +1152,32 @@
     return randomFrom(exactPool.length ? exactPool : modePool.length ? modePool : difficultyPool.length ? difficultyPool : fallbackPool);
   }
 
+  function personalizePrompt(text, targetName) {
+    if (!text) {
+      return "";
+    }
+
+    let nextText = text.replace(/\{targetName\}/g, targetName);
+    const escapedNames = TARGET_NAME_ALIASES.map(escapeRegex).join("|");
+    const nameRegex = new RegExp(`\\b(${escapedNames})\\b`, "g");
+    nextText = nextText.replace(nameRegex, targetName);
+
+    const fallbackProfile = CUSTOM_TARGETS.find((entry) => entry.name.toLowerCase() === String(targetName).toLowerCase());
+    const type = fallbackProfile?.type || "person";
+    if (type === "dog") {
+      nextText = nextText
+        .replace(/\bhe or she\b/gi, "Woofy")
+        .replace(/\bhe'd\b/gi, "Woofy's")
+        .replace(/\bshe'd\b/gi, "Woofy's")
+        .replace(/\bhe\b/gi, "Woofy")
+        .replace(/\bshe\b/gi, "Woofy")
+        .replace(/\bhis\b/gi, "Woofy's")
+        .replace(/\bher\b/gi, "Woofy's");
+    }
+
+    return nextText;
+  }
+
   function randomFrom(items) {
     return items[Math.floor(Math.random() * items.length)];
   }
@@ -1120,6 +1206,7 @@
       [`players.${app.playerId}.lastSeen`]: Date.now(),
       updatedAt: Date.now()
     });
+    await maybeFastForwardAnswerPhase();
     showToast("Roast submitted.");
     playSound("submit");
   }
@@ -1184,9 +1271,10 @@
       }
     });
 
+    const revealDuration = getRevealDuration(answers);
     await getRoomRef(app.roomCode).update({
       phase: "reveal",
-      timerEndsAt: Date.now() + REVEAL_SECONDS * 1000,
+      timerEndsAt: Date.now() + revealDuration * 1000,
       currentRound: {
         ...room.currentRound,
         answers,
@@ -1200,6 +1288,7 @@
     const room = app.room;
     const answers = getRoundAnswers(room.currentRound);
     const nextIndex = (room.currentRound?.revealIndex || 0) + 1;
+    const revealDuration = getRevealDuration(answers);
 
     if (nextIndex >= answers.length) {
       await getRoomRef(app.roomCode).update({
@@ -1216,10 +1305,18 @@
 
     await getRoomRef(app.roomCode).update({
       phase: "reveal",
-      timerEndsAt: Date.now() + REVEAL_SECONDS * 1000,
+      timerEndsAt: Date.now() + revealDuration * 1000,
       [`currentRound.revealIndex`]: nextIndex,
       updatedAt: Date.now()
     });
+  }
+
+  function getRevealDuration(answers) {
+    const count = Object.keys(answers || {}).length;
+    if (count <= 2) {
+      return 2;
+    }
+    return REVEAL_SECONDS;
   }
 
   async function voteForAnswer(answerOwnerId) {
@@ -1232,7 +1329,31 @@
       [`players.${app.playerId}.lastSeen`]: Date.now(),
       updatedAt: Date.now()
     });
+    await maybeFastForwardVotePhase();
     playSound("tap");
+  }
+
+  async function maybeFastForwardAnswerPhase() {
+    if (!isHost() || !app.room || app.room.phase !== "answer") {
+      return;
+    }
+    const players = getPlayers(app.room).filter((player) => player.connected);
+    const answerCount = Object.keys(app.room.currentRound?.answers || {}).length;
+    if (players.length > 0 && answerCount >= players.length) {
+      await closeAnswerPhase();
+    }
+  }
+
+  async function maybeFastForwardVotePhase() {
+    if (!isHost() || !app.room || app.room.phase !== "vote") {
+      return;
+    }
+    const eligibleVoters = getPlayers(app.room).filter((player) => player.connected).length;
+    const voteCount = Object.keys(app.room.currentRound?.votes || {}).length;
+    const requiredVotes = Math.max(0, eligibleVoters - 1);
+    if (requiredVotes > 0 && voteCount >= requiredVotes) {
+      await closeVotePhase();
+    }
   }
 
   async function reportAnswer(answerOwnerId) {
